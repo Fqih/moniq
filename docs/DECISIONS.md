@@ -107,3 +107,9 @@ Format: tanggal · task · hasil. Centang di TASKS hanya bila tes benar-benar lu
 - Bukti: snapshot DB dev (saldo per akun, jumlah transaksi/posting, digest `moniq-local/moniq-api:itest` dan `moniq-web:itest`, daftar container/volume/jaringan) identik sebelum dan sesudah satu run normal serta dua run yang diinterupsi (2 dan 5 detik); 0 sisa container/volume/jaringan `itest`. Digest api `sha256:e613de12...`, web `sha256:51b5bcb4...`.
 - Saldo dev tak berubah: Livin' -2.469, DANA -18.000, uncategorized 20.469; 4 transaksi. Transaksi "Uji Restore" 1.234 (2 buah) dibiarkan: ledger append-only, tanpa SQL koreksi. Produksi wajib volume baru (langkah eksplisit di TK-103b).
 - TK-313: manual = default; cron tetap usulan. Dari kode Wagent (`9da9922`): `due_at` ISO 8601 (tanpa offset = zona waktu pemilik), token bearer TTL 12 jam, token hanya berisi `exp` tanpa scope, jadi tidak ada opsi token berhak sempit. Dokumen menyatakan kredensial admin Wagent harus di luar repo dan izin 600 saja tidak cukup. Semua centang TK-313 dikosongkan.
+
+## Repo kerja (2026-12-21)
+
+- `Fqih/moniq-public` adalah repo kerja untuk semua pengembangan lanjutan.
+- Arsip privat `Fqih/moniq` hanya menyimpan riwayat pengembangan lama dan tidak diubah lagi. Riwayat itu tidak dipublikasikan.
+- Repo publik adalah snapshot satu commit; identitas commit di sini memakai email noreply GitHub.
