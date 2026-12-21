@@ -1,3 +1,5 @@
+**Pre-alpha, hanya data sintetis. Jangan masukkan data keuangan riil.**
+
 # Moniq (pre-alpha)
 
 > **Pre-alpha. Belum siap dipakai untuk data keuangan nyata.**
