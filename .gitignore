@@ -1,0 +1,23 @@
+# secret
+.env
+.env.*
+!.env.example
+
+# backup dan sampel asli (hanya fixture disamarkan boleh masuk repo)
+backups/
+*.dump
+*.dump.gpg
+samples/
+*.csv
+!backend/tests/fixtures/*.csv
+
+# build dan dependensi
+node_modules/
+.next/
+next-env.d.ts
+__pycache__/
+.venv/
+.pytest_cache/
+*.sql.gpg
+*.sql.gpg.partial
+*.tsbuildinfo

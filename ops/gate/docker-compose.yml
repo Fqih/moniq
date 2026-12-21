@@ -1,0 +1,36 @@
+# Gate PWA di VPS (TK-008): hanya web + proxy. Image dibangun di laptop
+# (docker build --platform linux/amd64 -t moniq-web:gate ./frontend) dan dimuat
+# lewat docker load; tanpa build di VPS. Bind hanya ke loopback.
+name: moniq-gate
+services:
+  web:
+    image: moniq-web:gate
+    pull_policy: never
+    restart: unless-stopped
+    mem_limit: 256m
+
+  proxy:
+    image: nginx:1.27-alpine
+    pull_policy: never
+    restart: unless-stopped
+    mem_limit: 64m
+    depends_on:
+      - web
+    ports:
+      - "127.0.0.1:8080:80"
+    configs:
+      - source: nginx
+        target: /etc/nginx/conf.d/default.conf
+
+configs:
+  nginx:
+    content: |
+      server {
+          listen 80;
+          server_name _;
+          location / {
+              proxy_pass http://web:3000;
+              proxy_http_version 1.1;
+              proxy_set_header Host $$host;
+          }
+      }
