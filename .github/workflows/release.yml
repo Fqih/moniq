@@ -9,6 +9,11 @@ on:
         description: "Versi image, mis. v0.1.0-alpha.1"
         required: true
         type: string
+      publish:
+        description: "Publikasikan ke GHCR (false = dry-run: build, scan, uji installer saja)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -46,12 +51,13 @@ jobs:
       - name: Tag image belum ada
         env:
           VERSION: ${{ steps.v.outputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -eu
           for img in moniq-api moniq-web; do
-            sh ops/release/check_tag.sh "fqih/$img" "$VERSION"
+            sh ops/release/check_tag.sh Fqih "$img" "$VERSION"
           done
 
   build:
@@ -74,6 +80,7 @@ jobs:
           done
           echo "source_sha ${{ github.sha }}" >> out/digests.txt
           cat out/digests.txt
+          { echo "### Hasil build (arsip OCI)"; echo '```'; cat out/digests.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: images
@@ -96,7 +103,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p report
-          python3 ops/release/audit_layers.py out/moniq-api.tar out/moniq-web.tar | tee report/layer-audit.txt
+          python3 ops/release/audit_layers.py --require-label org.opencontainers.image.source=https://github.com/Fqih/moniq out/moniq-api.tar out/moniq-web.tar | tee report/layer-audit.txt
       - name: Scan Trivy (laporan penuh, tanpa ignore-unfixed)
         run: |
           set -eu
@@ -142,6 +149,7 @@ jobs:
 
   publish:
     needs: [validate, scan, installer-test]
+    if: ${{ inputs.publish == true }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -162,6 +170,7 @@ jobs:
       - name: Publikasikan arsip yang sama (tanpa build ulang)
         env:
           VERSION: ${{ needs.validate.outputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -170,9 +179,11 @@ jobs:
           echo "### Rilis $VERSION" >> "$GITHUB_STEP_SUMMARY"
           echo "- SHA sumber: \`${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
           # cek ulang sebelum menulis: jangan timpa tag yang ada
-          for img in moniq-api moniq-web; do sh ops/release/check_tag.sh "fqih/$img" "$VERSION"; done
+          for img in moniq-api moniq-web; do sh ops/release/check_tag.sh Fqih "$img" "$VERSION"; done
           for img in moniq-api moniq-web; do
             built=$(skopeo inspect --format '{{.Digest}}' "oci-archive:out/$img.tar")
+            # arsip harus yang sama dengan hasil job build (digest dicatat di sana); tidak ada build ulang
+            [ "$built" = "$(sed -n "s/^$img //p" out/digests.txt)" ] || { echo "arsip $img bukan hasil job build" >&2; exit 1; }
             skopeo copy "oci-archive:out/$img.tar" "docker://$IMAGE_NS/$img:$VERSION"
             pushed=$(skopeo inspect --format '{{.Digest}}' "docker://$IMAGE_NS/$img:$VERSION")
             [ "$built" = "$pushed" ] || { echo "digest $img beda: build=$built publish=$pushed" >&2; exit 1; }
