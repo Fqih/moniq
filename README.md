@@ -6,7 +6,7 @@
 >
 > - UI belum diuji di HP (TK-007a, TK-008, dan ukur capture TK-311 masih terbuka).
 > - `install.sh` baru diuji secara lokal, belum di VPS bersih.
-> - Image alpha `ghcr.io/fqih/moniq-api:v0.1.0-alpha.1` dan `ghcr.io/fqih/moniq-web:v0.1.0-alpha.1` **sudah terbit** (run rilis `51000093223`, sumber `23aa5e7`), tetapi belum stabil. Instalasi anonim **belum teruji**: paket berstatus publik dan manifest bisa dibaca tanpa login, tetapi `docker pull` tanpa login dari VM bersih belum dijalankan dan `install.sh` belum diuji di VM bersih. Workflow rilis (`.github/workflows/release.yml`, manual) sudah ada; temuan HIGH hasil scan dicatat sebagai utang keamanan (dampak dan mitigasi ditinjau tiap rilis).
+> - Image alpha `ghcr.io/fqih/moniq-api:v0.1.0-alpha.1` dan `ghcr.io/fqih/moniq-web:v0.1.0-alpha.1` **sudah terbit**, tetapi belum stabil. Digest di GHCR cocok dengan artifact build run rilis `51000093223` (`source_sha` `23aa5e7`): `moniq-api` `sha256:fa024bb4ad879cdc54830d616866907a4d0b3906f92badb8514bd7326b125244`, `moniq-web` `sha256:eedd191bb296ae182b555b28fa164cb2694d1c0b1536fb66363234e41f7d8718`. Instalasi anonim **belum teruji**: paket berstatus publik dan manifest bisa dibaca tanpa login, tetapi `docker pull` tanpa login dari VM bersih belum dijalankan dan `install.sh` belum diuji di VM bersih. Workflow rilis (`.github/workflows/release.yml`, manual) sudah ada; temuan HIGH hasil scan dicatat sebagai utang keamanan (dampak dan mitigasi ditinjau tiap rilis).
 > - Host produksi (TK-103b) dan persetujuan S-02 masih terbuka.
 > - Integrasi Wagent hanya dokumen opsi manual (`docs/opsi-pengingat-wagent.md`), tidak diimplementasikan.
 >
