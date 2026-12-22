@@ -180,6 +180,7 @@ Pasang dari home screen, buka dari ikon, lalu:
 | `docs/TASKS.md` | Task `TK-xxx`, dependensi, tes wajib, definition of done |
 | `docs/DECISIONS.md` | Keputusan otonom, override, log progres sesi |
 | `docs/DEPLOY.md` | Panduan HTTPS (Caddy/`tailscale serve`), hanya dokumentasi |
+| `docs/gate-hp.md` | Checklist gate HP lewat HTTPS tailnet (TK-008 dan TK-311), belum dijalankan |
 | `docs/opsi-pengingat-wagent.md` | Opsi pengingat snapshot via Wagent (tidak diimplementasikan) |
 | `docs/adr/0001-pilihan-stack.md` | ADR stack; Diterima dan dipertahankan |
 | `docs/adr/0002-tanpa-llm.md`, `0003-tanpa-auto-merge.md`, `0004-saldo-riil-snapshot-manual.md` | ADR kesepakatan panel |
