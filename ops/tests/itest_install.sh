@@ -19,8 +19,14 @@ trap cleanup EXIT
 trap 'exit 1' INT TERM
 fail() { echo "FAIL: $*"; exit 1; }
 
-docker build -q -t $REG/moniq-api:$VER backend >/dev/null
-docker build -q -t $REG/moniq-web:$VER frontend >/dev/null
+# ITEST_API_ARCHIVE/ITEST_WEB_ARCHIVE: arsip OCI hasil build rilis dipakai apa adanya (tanpa build ulang)
+if [ -n "${ITEST_API_ARCHIVE:-}" ] && [ -n "${ITEST_WEB_ARCHIVE:-}" ]; then
+  skopeo copy -q "oci-archive:$ITEST_API_ARCHIVE" "docker-daemon:$REG/moniq-api:$VER"
+  skopeo copy -q "oci-archive:$ITEST_WEB_ARCHIVE" "docker-daemon:$REG/moniq-web:$VER"
+else
+  docker build -q -t $REG/moniq-api:$VER backend >/dev/null
+  docker build -q -t $REG/moniq-web:$VER frontend >/dev/null
+fi
 
 # tanpa build di host: compose rilis tidak boleh punya 'build:'
 ! grep -q '^\s*build:' ops/release/docker-compose.yml || fail "compose rilis memakai build"
@@ -45,8 +51,12 @@ code=$(curl -s -b "$J" -o /dev/null -w '%{http_code}' -H "Origin: $APP_ORIGIN" -
 [ "$code" = 201 ] || fail "capture $code"
 
 # idempoten: .env dan volume tidak berubah
-before=$(sha256sum "$MONIQ_DIR/.env" "$MONIQ_DIR/backup.key" | sha256sum)
+envhash() { sha256sum < "$MONIQ_DIR/.env" | cut -c1-64; }
+before=$(sha256sum "$MONIQ_DIR/.env" "$MONIQ_DIR/backup.key" | sha256sum); h1=$(envhash)
 ./install.sh install >/dev/null 2>&1 || fail "install ulang gagal"
+h2=$(envhash)
+echo ".env sha256 run1=$h1 run2=$h2"
+[ "$h1" = "$h2" ] || fail ".env berubah di run kedua"
 [ "$before" = "$(sha256sum "$MONIQ_DIR/.env" "$MONIQ_DIR/backup.key" | sha256sum)" ] || fail ".env/backup.key berubah"
 cnt() { docker compose -f "$MONIQ_DIR/docker-compose.yml" --env-file "$MONIQ_DIR/.env" --env-file "$MONIQ_DIR/release.env" exec -T db psql -qtA -U moniq_migrator -d "${1:-moniq}" -c "$2"; }
 [ "$(cnt moniq 'select count(*) from transactions')" = 1 ] || fail "data hilang setelah install ulang"
