@@ -113,6 +113,19 @@ MONIQ_VERSION=0.1.1 ./install.sh upgrade                      # backup otomatis 
 - Tanpa build di host. Port hanya `127.0.0.1`. HTTPS lewat reverse proxy Anda: `docs/DEPLOY.md` (skrip tidak menjalankannya dan tidak mengurus domain/sertifikat).
 - Simpan `backup.key` di tempat terpisah dari server; tanpa kunci ini backup tidak bisa dipulihkan.
 
+## Utang keamanan: HIGH runtime pada image (hasil scan Trivy)
+
+Scan rilis (`.github/workflows/release.yml`) memisahkan HIGH menjadi "runtime" (paket pip/node dan paket OS yang ikut memproses request) dan "OS lainnya". Tidak ada HIGH pada paket pip atau node. Pada pengukuran lokal terakhir `moniq-api` punya 10 baris HIGH runtime (paket OS, semuanya sudah punya fix di Debian; sumbernya base image `python:3.12-slim` yang belum diperbarui), `moniq-web` nol. HIGH OS lainnya: 55 (`moniq-api`) dan 3 (`moniq-web`), dicatat di laporan tiap rilis. Hanya CRITICAL yang punya fix memblokir rilis; CRITICAL tanpa fix butuh pengecualian terdokumentasi di `ops/release/trivy-exceptions.txt`. Penilaian dampak di bawah adalah penilaian penulis, bukan hasil uji eksploitasi.
+
+| CVE | Paket | Dampak pada Moniq | Mitigasi |
+|---|---|---|---|
+| CVE-2026-107494, CVE-2026-124709 | libssl3t64, openssl, openssl-provider-legacy | DoS lewat QUIC. API melayani HTTP/TCP lewat uvicorn dan TLS tidak diakhiri di container, jadi jalur QUIC tidak dipakai | bind loopback; perbarui base image |
+| CVE-2026-136270 | libc6, libc-bin | Eskalasi pada program setuid (`AT_SECURE`) dengan `OUTPUT_CHARSET`. Container jalan sebagai user non-root dan tidak menjalankan program setuid | perbarui base image |
+| CVE-2026-124851 | libzstd1 | Kebocoran memori tak terinisialisasi saat dekompresi zstd. Aplikasi tidak mendekompresi zstd dari input pengguna | perbarui base image |
+| CVE-2026-85091 | zlib1g | Heap overflow pada API `gz*`. Aplikasi tidak memakai API `gz*` pada input tak tepercaya | perbarui base image |
+
+Langkah perbaikan: bangun ulang dari base image terbaru sebelum rilis stabil. Status tetap pre-alpha, hanya data sintetis.
+
 ## Setup dan perintah
 
 Direktori kerja: root repo (`moniq/`). `backend/` memakai Python 3.12 di container (Python sistem 3.15 terlalu baru), `frontend/` memakai Node 22 dan npm. Perintah backend (Alembic dengan `MIGRATION_DATABASE_URL`, pytest di PostgreSQL Compose) ditetapkan dan dicatat di sini di `TK-002a`/`TK-004`. Backup/restore menunggu `TK-003`.
