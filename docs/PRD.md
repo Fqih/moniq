@@ -4,7 +4,7 @@
 
 Penomoran mengikuti `docs/RISKS.md` (1–15).
 
-1. HP Faqih Android atau iOS? Menentukan perangkat uji PWA dari home screen.
+1. HP Faqih Android atau iOS? Dijawab Faqih (2026-12-22): Android, HP utama poco-x6-pro-5g. Belum punya Mac maupun akun Apple Developer.
 2. Ekspor CSV apa yang tersedia? Kirim 5 baris disamarkan, header utuh. Ada ID transaksi stabil?
 3. Ada sampel struk nyata yang disamarkan?
 4. Bagaimana pola `income` (baris kredit atau pemasukan) ditangani?

@@ -78,7 +78,7 @@ A-2, A-3, A-4, A-5, dan A-6 adalah konsekuensi skema/implementasi, bukan keputus
 
 Jawaban pertanyaan 1–3 tidak memblokir W1 inti setelah rencana `TK-001` disetujui.
 
-1. **HP Android atau iOS?** Menentukan risiko dan hasil uji PWA. Target gate hari 1–2. Jumlah pengukuran disarankan ≥10, bukan syarat.
+1. **HP Android atau iOS?** Dijawab Faqih (2026-12-22): Android, HP utama poco-x6-pro-5g. Belum punya Mac maupun akun Apple Developer. Target gate hari 1–2. Jumlah pengukuran disarankan ≥10, bukan syarat.
 2. **Ekspor CSV apa yang tersedia?** Kirim 5 baris disamarkan, header utuh. **Apakah ada kolom ID transaksi stabil?**
 3. **Ada sampel struk nyata yang disamarkan?** Tanpa sampel, atau tanpa Jalur A selesai, parser FR-7 dicoret.
 4. **Bagaimana pola `income` ditangani?** Gaji, baris kredit, atau mutasi non-debit di CSV. Baris non-debit tidak boleh diklasifikasikan sebagai pengeluaran. Keputusan ini gate `TK-203` dan menentukan Jalur A/B.

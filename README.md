@@ -39,7 +39,7 @@ Aturan data: tidak ada data keuangan riil sebelum `TK-101`, `TK-102a–c`, dan `
 
 Penomoran mengikuti `docs/RISKS.md` (1–15). Hanya yang relevan di sini; sisanya di `AGENTS.md` dan `docs/RISKS.md`.
 
-1. HP Faqih Android atau iOS? Menentukan gate PWA.
+1. HP Faqih Android atau iOS? Dijawab (2026-12-22): Android (poco-x6-pro-5g).
 2. Contoh CSV 5 baris disamarkan, header utuh? Ada kolom ID transaksi stabil? Syarat mulai importer M4 (`TK-203`), bersama pertanyaan 4.
 3. Sampel struk disamarkan? Syarat parser struk (`TK-306`), hanya bila memilih opsi (c) dan M4 selesai.
 4. Pola `income` (baris kredit atau gaji)? Syarat M4. Tanpa keputusan ini, M4 tidak jalan (Jalur B).

@@ -2,19 +2,19 @@
 
 Status: **spesifikasi, belum diimplementasikan.** Keputusan: `docs/adr/0005-flutter-klien-tambahan.md`.
 
-Implementasi menunggu dua hal: hasil gate HP PWA (`TK-007a`, `TK-008`) dan konfirmasi platform HP Faqih. Estimasi di dokumen ini **terpisah** dari jadwal MVP (Jalur B 16,0 hari, dari 14,75 + TK-312 1,0 + TK-313 0,25; lihat `docs/TASKS.md`) dan **belum masuk jadwal** tanpa keputusan Faqih.
+Implementasi menunggu hasil gate HP PWA (`TK-007a`, `TK-008`). Platform HP sudah dikonfirmasi: Android (M-A1). Estimasi di dokumen ini **terpisah** dari jadwal MVP (Jalur B 16,0 hari, dari 14,75 + TK-312 1,0 + TK-313 0,25; lihat `docs/TASKS.md`) dan **belum masuk jadwal** tanpa keputusan Faqih.
 
 Flutter adalah klien **tambahan**. PWA (`frontend/`) tetap didistribusikan dan tetap acuan NFR-1. Server dan auth tidak berubah untuk V1.
 
-## Asumsi belum terkonfirmasi
+## Asumsi
 
 | Kode | Asumsi | Catatan |
 |---|---|---|
-| M-A1 | **Android-first: HP utama Faqih = Android.** | ASUMSI perencanaan. Pertanyaan terbuka 1 (`docs/RISKS.md`) belum dijawab. Tabel gate di `docs/DECISIONS.md` menyebut perangkat uji `TK-007a` "poco-x6-pro-5g, Android", tetapi itu belum konfirmasi platform utama. |
-| M-A2 | URL server yang dimasukkan di aplikasi sama dengan `APP_ORIGIN` server. | Syarat praktis opsi A (server menolak `Origin` lain dengan `403`). Bila Faqih memakai lebih dari satu alamat (domain dan tailnet), hanya satu yang bisa dipakai klien. |
-| M-A3 | Satu pengguna. Daftar server boleh lebih dari satu, satu server aktif pada satu waktu. | Kredensial terpisah per server. |
-| M-A4 | Distribusi Android lewat APK di GitHub Releases, tanpa Play Store. | Butuh keystore signing di luar repo. |
-| M-A5 | Mac dan akun Apple Developer: **belum diketahui.** | iOS ditunda sampai diketahui. |
+| M-A1 | **Android-first: HP utama Faqih = Android.** | **Terkonfirmasi** Faqih (2026-12-22): HP utama poco-x6-pro-5g, sama dengan perangkat uji `TK-007a`. Pertanyaan terbuka 1 terjawab. |
+| M-A2 | Belum terkonfirmasi: URL server yang dimasukkan di aplikasi sama dengan `APP_ORIGIN` server. | Syarat praktis opsi A (server menolak `Origin` lain dengan `403`). Bila Faqih memakai lebih dari satu alamat (domain dan tailnet), hanya satu yang bisa dipakai klien. |
+| M-A3 | Belum terkonfirmasi: satu pengguna. Daftar server boleh lebih dari satu, satu server aktif pada satu waktu. | Kredensial terpisah per server. |
+| M-A4 | Belum terkonfirmasi: distribusi Android lewat APK di GitHub Releases, tanpa Play Store. | Butuh keystore signing di luar repo. |
+| M-A5 | Mac dan akun Apple Developer: **tidak ada.** | **Terkonfirmasi** Faqih (2026-12-22). iOS ditunda sampai keduanya tersedia. |
 
 ## Cakupan V1
 
@@ -38,21 +38,21 @@ Tidak masuk V1:
 
 Setiap target punya prasyarat, pengujian, dan estimasi sendiri. Estimasi adalah batas atas kasar tanpa buffer, belum diverifikasi.
 
-### 1. Android (pertama, bergantung M-A1)
+### 1. Android (pertama, fokus V1)
 
 | Aspek | Isi |
 |---|---|
 | Prasyarat build | Flutter SDK stabil, Android SDK + build-tools, JDK sesuai Gradle. Bisa di laptop Linux. |
 | Signing | Keystore rilis dibuat sekali, disimpan **di luar repo** (backup terenkripsi). Password keystore lewat env saat build. Kehilangan keystore = APK baru tidak bisa memperbarui instalasi lama. |
 | Distribusi | APK bertanda tangan di GitHub Releases, dengan SHA-256 di catatan rilis. Pemasangan manual (sideload). |
-| Pengujian | Uji wajib (bagian bawah) di emulator dan di HP fisik Android, terhadap server sintetis. |
+| Pengujian | Uji wajib (bagian bawah) di emulator dan di HP fisik poco-x6-pro-5g, terhadap server sintetis. |
 | Estimasi | 4,0 hari: scaffold + konfigurasi server 0,5; auth + secure storage 1,0; capture 1,0; daftar saldo 0,5; uji wajib + build rilis + signing 1,0. |
 
 ### 2. iOS (ditunda)
 
 | Aspek | Isi |
 |---|---|
-| Status | **Ditunda.** Mac dan akun Apple Developer belum diketahui (M-A5). Sampai itu, iOS memakai PWA. |
+| Status | **Ditunda.** Faqih belum punya Mac maupun akun Apple Developer (M-A5). Sampai tersedia, iOS memakai PWA. |
 | Prasyarat build | macOS dengan Xcode. Tidak bisa dibangun di Linux. |
 | Signing | Akun Apple Developer berbayar untuk pemasangan di perangkat di luar masa provisioning gratis dan untuk TestFlight. |
 | Distribusi | TestFlight atau ad-hoc. |
@@ -182,6 +182,6 @@ Folder ini belum ada. CI untuk `mobile/` ditambahkan saat implementasi dimulai.
 ## Prasyarat mulai implementasi
 
 1. Gate HP PWA (`TK-007a`, `TK-008`) dijalankan dan hasilnya dicatat. Hasil apa pun tidak menutup gate otomatis.
-2. Platform HP utama dikonfirmasi (M-A1).
+2. ~~Platform HP utama dikonfirmasi (M-A1).~~ Selesai 2026-12-22: Android.
 3. Faqih memasukkan estimasi Flutter ke jadwal atau menetapkan jadwal terpisah.
-4. Untuk iOS: Mac dan akun Apple Developer tersedia (M-A5).
+4. Untuk iOS: Mac dan akun Apple Developer tersedia (M-A5; saat ini tidak ada).

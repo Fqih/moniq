@@ -18,7 +18,7 @@ Prioritas (PRD): Must = FR-1, FR-2, FR-5. Should = FR-3, FR-4, FR-6. Could = FR-
 
 **Bukan MVP:** offline capture, OVO/GoPay, impor SPayLater, Gmail/IMAP, PDF generik, LLM, agen cashflow/recurring, auto-merge, importer generik, UI reversal manual, UI alias merchant (keduanya API-only).
 
-**Flutter:** klien tambahan (ADR 0005, `docs/MOBILE.md`), bukan pengganti PWA. Belum diimplementasikan; menunggu gate HP (TK-007a, TK-008) dan konfirmasi platform. Jangan menulis kode Flutter atau mengubah server untuk Flutter tanpa keputusan Faqih.
+**Flutter:** klien tambahan (ADR 0005, `docs/MOBILE.md`), bukan pengganti PWA. Belum diimplementasikan; menunggu gate HP (TK-007a, TK-008). Platform: Android dulu; iOS dan desktop ditunda. Jangan menulis kode Flutter atau mengubah server untuk Flutter tanpa keputusan Faqih.
 
 ## Peta dokumen
 
@@ -253,7 +253,7 @@ Penutup MVP: TK-311, termasuk uji end-to-end dengan form sungguhan. Status akhir
 
 Penomoran sama dengan `docs/RISKS.md`. Belum dijawab Faqih. Tanyakan saat relevan.
 
-1. HP Android atau iOS? (dicatat di TK-008)
+1. HP Android atau iOS? Dijawab (2026-12-22): Android (poco-x6-pro-5g); belum punya Mac/akun Apple Developer.
 2. Contoh CSV (5 baris disamarkan, header utuh). Ada ID transaksi stabil? (syarat M4)
 3. Sampel struk disamarkan? (syarat TK-306–308, hanya bila memilih opsi (c))
 4. Pola `income` (gaji, baris kredit). Gate TK-203 dan penentu Jalur A.

@@ -3,7 +3,7 @@
 ## Status
 
 - **Diterima** (keputusan Faqih, 2026-12-22): Flutter disetujui sebagai klien **tambahan** Moniq.
-- **Belum diimplementasikan.** Implementasi menunggu hasil gate HP (`TK-007a`, `TK-008`) dan konfirmasi platform HP. Spesifikasi: `docs/MOBILE.md`.
+- **Belum diimplementasikan.** Implementasi menunggu hasil gate HP (`TK-007a`, `TK-008`). Platform dikonfirmasi Faqih (2026-12-22): Android. Spesifikasi: `docs/MOBILE.md`.
 - **ADR 0001 tidak diganti, hanya diperluas.** Stack FastAPI, PostgreSQL, dan Next.js PWA API-first tetap berlaku. ADR ini menambah satu klien di atas kontrak `/api/v1` yang sama.
 
 ## Konteks
@@ -32,8 +32,8 @@ Batasan yang tetap berlaku:
 2. **PWA tetap didistribusikan** dan tetap acuan NFR-1.
 3. **Gate PWA tidak digantikan.** `TK-007a` dan `TK-008` tetap terbuka dan tetap harus dijalankan. Hasil pengukuran Flutter dicatat terpisah dan tidak boleh dipakai untuk menutup gate PWA.
 4. **Platform:**
-   - **Android-first adalah ASUMSI perencanaan, belum terkonfirmasi.** Pertanyaan terbuka 1 (platform HP Faqih) belum dijawab.
-   - **iOS ditunda.** Ketersediaan Mac dan akun Apple Developer berbayar: belum diketahui. Sampai diketahui, iOS tetap memakai PWA.
+   - **Android-first, terkonfirmasi.** Faqih (2026-12-22): HP utama Android (poco-x6-pro-5g). Pertanyaan terbuka 1 terjawab.
+   - **iOS ditunda.** Faqih (2026-12-22) belum punya Mac maupun akun Apple Developer berbayar. iOS tetap memakai PWA sampai keduanya tersedia.
    - **Desktop ditunda.** Tidak ada target konkret; PWA sudah berjalan di browser desktop.
 5. **Auth default tanpa perubahan server:** klien memakai sesi cookie yang sudah ada (opsi A di `docs/MOBILE.md`). Bearer token hanya bila uji opsi A gagal, lewat keputusan dan ADR terpisah. CSRF dan cek `Origin` untuk PWA tidak dilonggarkan.
 6. **Jadwal:** estimasi Flutter dicatat terpisah dan **belum masuk jadwal MVP** (Jalur B 16,0 hari di `docs/TASKS.md`) tanpa keputusan Faqih.
