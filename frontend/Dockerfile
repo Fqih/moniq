@@ -7,6 +7,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
 FROM node:22-alpine AS runner
+LABEL org.opencontainers.image.source="https://github.com/Fqih/moniq"
 # runtime hanya butuh node; npm/yarn bawaan image membawa dependensi rentan dan permukaan serang
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 WORKDIR /app
