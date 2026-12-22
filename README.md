@@ -1,3 +1,5 @@
+<p align="center"><img src="frontend/public/icons/icon-192.png" alt="Logo Moniq" width="96" height="96"></p>
+
 **Pre-alpha, hanya data sintetis. Jangan masukkan data keuangan riil.**
 
 # Moniq (pre-alpha)
