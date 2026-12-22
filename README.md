@@ -115,7 +115,7 @@ MONIQ_VERSION=0.1.1 ./install.sh upgrade                      # backup otomatis 
 
 ## Utang keamanan: HIGH runtime pada image (hasil scan Trivy)
 
-Scan rilis (`.github/workflows/release.yml`) memisahkan HIGH menjadi "runtime" (paket pip/node dan paket OS yang ikut memproses request) dan "OS lainnya". Tidak ada HIGH pada paket pip atau node. Pada pengukuran lokal terakhir `moniq-api` punya 10 baris HIGH runtime (paket OS, semuanya sudah punya fix di Debian; sumbernya base image `python:3.12-slim` yang belum diperbarui), `moniq-web` nol. HIGH OS lainnya: 55 (`moniq-api`) dan 3 (`moniq-web`), dicatat di laporan tiap rilis. Hanya CRITICAL yang punya fix memblokir rilis; CRITICAL tanpa fix butuh pengecualian terdokumentasi di `ops/release/trivy-exceptions.txt`. Penilaian dampak di bawah adalah penilaian penulis, bukan hasil uji eksploitasi.
+Scan rilis (`.github/workflows/release.yml`) memisahkan HIGH menjadi "runtime" (paket pip/node dan paket OS yang ikut memproses request) dan "OS lainnya". Tidak ada HIGH pada paket pip atau node. Pada dry-run CI (base image terbaru) HIGH runtime = 0; `moniq-api` punya 51 HIGH OS lainnya dan `moniq-web` 3 (tanpa fix atau tidak memproses request). Pada build lokal dengan base image `python:3.12-slim` yang basi, `moniq-api` sempat punya 10 baris HIGH runtime (paket OS, semuanya sudah ada fix di Debian). Tabel di bawah menjelaskan dampak bila base image basi terpakai; rilis harus dibangun dari base image terbaru. Hanya CRITICAL yang punya fix memblokir rilis; CRITICAL tanpa fix butuh pengecualian terdokumentasi di `ops/release/trivy-exceptions.txt`. Penilaian dampak di bawah adalah penilaian penulis, bukan hasil uji eksploitasi.
 
 | CVE | Paket | Dampak pada Moniq | Mitigasi |
 |---|---|---|---|
