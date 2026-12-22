@@ -6,7 +6,7 @@
 >
 > - UI belum diuji di HP (TK-007a, TK-008, dan ukur capture TK-311 masih terbuka).
 > - `install.sh` baru diuji secara lokal, belum di VPS bersih.
-> - Image rilis belum terbit; `install.sh` memerlukan registry yang belum ada.
+> - Image alpha (`ghcr.io/fqih/moniq-api`, `ghcr.io/fqih/moniq-web`) belum stabil dan belum terbit. Workflow rilis (`.github/workflows/release.yml`, manual) sudah ada; temuan HIGH hasil scan dicatat sebagai utang keamanan (dampak dan mitigasi ditinjau tiap rilis).
 > - Host produksi (TK-103b) dan persetujuan S-02 masih terbuka.
 > - Integrasi Wagent hanya dokumen opsi manual (`docs/opsi-pengingat-wagent.md`), tidak diimplementasikan.
 >
@@ -97,7 +97,7 @@ Buka folder `moniq/` di Claude Code atau opencode, lalu minta:
 
 ## Instalasi self-hosted (NFR-5, TK-312)
 
-> **Belum siap publik:** image rilis belum dipublikasikan (menunggu keputusan registry). Perintah di bawah memakai variabel registry; uji lokal memakai image lokal (`ops/tests/itest_install.sh`).
+> **Belum siap dicoba publik:** `install.sh` baru siap dicoba publik setelah penarikan image tanpa login terbukti (paket GHCR publik, tarik dari VM bersih, digest cocok dengan ringkasan rilis). Perintah di bawah memakai variabel registry; uji lokal memakai image lokal (`ops/tests/itest_install.sh`, `ops/tests/itest_install_isolated.sh`). Tetap pre-alpha, hanya data sintetis.
 
 Ubuntu/Debian dengan Docker + plugin Compose, `openssl`, dan `gpg`. Jalankan dari checkout tag rilis:
 
