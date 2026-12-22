@@ -1,0 +1,3 @@
+# Pengecualian CRITICAL tanpa fix. Satu baris per pengecualian:
+#   <CVE-ID> <nama-image: moniq-api|moniq-web|*> <alasan dan mitigasi, wajib diisi>
+# Kosong = semua CRITICAL tanpa fix memblokir rilis.

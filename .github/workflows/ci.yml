@@ -60,3 +60,9 @@ jobs:
       # Hanya build untuk memastikan Dockerfile valid. Tanpa login registry dan tanpa push.
       - run: docker build -t moniq-api:ci backend
       - run: docker build -t moniq-web:ci frontend
+
+  release-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 -m unittest ops/tests/test_release_gate.py
