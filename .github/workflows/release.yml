@@ -100,9 +100,11 @@ jobs:
       - name: Scan Trivy (laporan penuh, tanpa ignore-unfixed)
         run: |
           set -eu
+          # Trivy membaca layout OCI (direktori), bukan tar-nya
           for img in moniq-api moniq-web; do
-            docker run --rm -v "$PWD/out:/in:ro" -v "$PWD/report:/report" "$TRIVY_IMAGE" \
-              image --input "/in/$img.tar" --scanners vuln --format json --output "/report/$img.json"
+            mkdir -p "oci/$img" && tar -xf "out/$img.tar" -C "oci/$img"
+            docker run --rm -v "$PWD/oci:/in:ro" -v "$PWD/report:/report" "$TRIVY_IMAGE" \
+              image --input "/in/$img" --scanners vuln --format json --output "/report/$img.json"
           done
       - name: Gate dan ringkasan
         run: |
