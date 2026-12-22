@@ -1,0 +1,178 @@
+name: release
+
+# Rilis image alpha ke GHCR. Hanya dijalankan manual; tidak membuat tag Git.
+# Image dibangun sekali (arsip OCI), diuji, dipindai, lalu arsip yang sama dipublikasikan tanpa build ulang.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versi image, mis. v0.1.0-alpha.1"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  IMAGE_NS: ghcr.io/fqih
+  # Trivy dipin per digest (index) dari tag 0.77.0, tanpa trivy-action
+  TRIVY_IMAGE: ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: v
+        env:
+          VERSION: ${{ inputs.version }}
+          REF: ${{ github.ref }}
+        run: |
+          set -eu
+          printf '%s' "$VERSION" | grep -Eq '^v0\.1\.0-alpha\.[0-9]+$' || { echo "versi tidak valid: harus v0.1.0-alpha.N" >&2; exit 1; }
+          [ "$REF" = refs/heads/main ] || { echo "hanya dari main (ref: $REF)" >&2; exit 1; }
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Tag image belum ada
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          for img in moniq-api moniq-web; do
+            sh ops/release/check_tag.sh "fqih/$img" "$VERSION"
+          done
+
+  build:
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build arsip OCI
+        run: |
+          set -eu
+          command -v skopeo >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq skopeo; }
+          mkdir out
+          docker buildx build --provenance=false --sbom=false --output "type=oci,dest=out/moniq-api.tar" backend
+          docker buildx build --provenance=false --sbom=false --output "type=oci,dest=out/moniq-web.tar" frontend
+          for img in moniq-api moniq-web; do
+            echo "$img $(skopeo inspect --format '{{.Digest}}' "oci-archive:out/$img.tar")" >> out/digests.txt
+          done
+          echo "source_sha ${{ github.sha }}" >> out/digests.txt
+          cat out/digests.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: images
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
+
+  scan:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: images
+          path: out
+      - name: Audit layer (berhenti bila ada rahasia)
+        run: |
+          set -euo pipefail
+          mkdir -p report
+          python3 ops/release/audit_layers.py out/moniq-api.tar out/moniq-web.tar | tee report/layer-audit.txt
+      - name: Scan Trivy (laporan penuh, tanpa ignore-unfixed)
+        run: |
+          set -eu
+          for img in moniq-api moniq-web; do
+            docker run --rm -v "$PWD/out:/in:ro" -v "$PWD/report:/report" "$TRIVY_IMAGE" \
+              image --input "/in/$img.tar" --scanners vuln --format json --output "/report/$img.json"
+          done
+      - name: Gate dan ringkasan
+        run: |
+          set -eu
+          rc=0
+          python3 ops/release/trivy_report.py ops/release/trivy-exceptions.txt \
+            moniq-api=report/moniq-api.json moniq-web=report/moniq-web.json > report/summary.md || rc=$?
+          cat report/summary.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: scan-report
+          path: report/
+          retention-days: 30
+
+  installer-test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: images
+          path: out
+      - name: install.sh dua kali dengan image hasil build
+        run: |
+          set -euo pipefail
+          command -v skopeo >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq skopeo; }
+          ITEST_API_ARCHIVE="$PWD/out/moniq-api.tar" ITEST_WEB_ARCHIVE="$PWD/out/moniq-web.tar" \
+            bash ops/tests/itest_install.sh | tee install-test.log
+          { echo "### Uji installer"; echo '```'; grep -E '^(OK|\.env sha256)' install-test.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: [validate, scan, installer-test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: images
+          path: out
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publikasikan arsip yang sama (tanpa build ulang)
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          command -v skopeo >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq skopeo; }
+          echo "### Rilis $VERSION" >> "$GITHUB_STEP_SUMMARY"
+          echo "- SHA sumber: \`${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
+          # cek ulang sebelum menulis: jangan timpa tag yang ada
+          for img in moniq-api moniq-web; do sh ops/release/check_tag.sh "fqih/$img" "$VERSION"; done
+          for img in moniq-api moniq-web; do
+            built=$(skopeo inspect --format '{{.Digest}}' "oci-archive:out/$img.tar")
+            skopeo copy "oci-archive:out/$img.tar" "docker://$IMAGE_NS/$img:$VERSION"
+            pushed=$(skopeo inspect --format '{{.Digest}}' "docker://$IMAGE_NS/$img:$VERSION")
+            [ "$built" = "$pushed" ] || { echo "digest $img beda: build=$built publish=$pushed" >&2; exit 1; }
+            echo "- \`$IMAGE_NS/$img:$VERSION\` digest \`$pushed\`" >> "$GITHUB_STEP_SUMMARY"
+          done
