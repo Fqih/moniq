@@ -3,12 +3,14 @@
 
 - CRITICAL dengan fix: blokir.
 - CRITICAL tanpa fix: dicatat, blokir kecuali ada pengecualian di trivy-exceptions.txt.
-- HIGH: dicatat, tidak memblokir (utang keamanan).
+- HIGH dipisah: "runtime" (paket pip/node dan paket OS yang memproses request) vs "OS lainnya".
+  Keduanya dicatat, tidak memblokir (utang keamanan).
 Markdown ke stdout; exit 1 bila gate gagal.
 
 pakai: trivy_report.py <exceptions.txt> <nama=laporan.json> [...]
 """
 import json
+import re
 import sys
 
 SEVERITIES = ("CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN")
@@ -27,16 +29,25 @@ def load_exceptions(path):
     return out
 
 
+# paket OS yang ikut memproses request (TLS, libc, kompresi, parser) pada image aplikasi
+RUNTIME_OS = re.compile(r"^(libssl|openssl|libc6|libc-bin|musl|libc-utils|zlib|libz|libexpat|libffi|libzstd|libbz2|liblzma|libstdc\+\+|libgcc|libatomic|ca-certificates)")
+
+
 def vulns(report):
     for res in report.get("Results") or []:
+        lang = res.get("Class") == "lang-pkgs"
         for v in res.get("Vulnerabilities") or []:
-            yield v
+            yield v, lang
+
+
+def is_runtime(v, lang):
+    return lang or bool(RUNTIME_OS.match(v.get("PkgName", "")))
 
 
 def summarize(name, report, exceptions):
     counts = dict.fromkeys(SEVERITIES, 0)
     fixable, unfixed, excepted, high = [], [], [], []
-    for v in vulns(report):
+    for v, lang in vulns(report):
         sev = v.get("Severity", "UNKNOWN")
         counts[sev] = counts.get(sev, 0) + 1
         row = (v["VulnerabilityID"], v.get("PkgName", "?"), v.get("InstalledVersion", "?"), v.get("FixedVersion", ""))
@@ -47,7 +58,7 @@ def summarize(name, report, exceptions):
                 reason = exceptions.get((row[0], name)) or exceptions.get((row[0], "*"))
                 (excepted if reason else unfixed).append(row + (reason,))
         elif sev == "HIGH":
-            high.append(row)
+            high.append(row + (is_runtime(v, lang), (v.get("Title") or "")[:90]))
     return counts, fixable, unfixed, excepted, high
 
 
@@ -75,12 +86,15 @@ def main(argv):
             for r in excepted:
                 print(f"- {r[0]} {r[1]} {r[2]}: {r[4]}")
             print()
-        if high:
-            print(f"**HIGH dicatat ({len(high)}, tidak memblokir; utang keamanan, tinjau dampak dan mitigasi)**\n")
-            for r in high[:50]:
-                print(f"- {r[0]} {r[1]} {r[2]} (fix: {r[3] or 'tidak ada'})")
-            if len(high) > 50:
-                print(f"- ... dan {len(high) - 50} lagi (lihat artefak JSON)")
+        for label, want in (("HIGH runtime (pip/node dan paket OS pemroses request)", True), ("HIGH OS lainnya", False)):
+            rows = [r for r in high if r[4] is want]
+            if not rows:
+                continue
+            print(f"**{label}: {len(rows)} (dicatat, tidak memblokir; utang keamanan, tinjau dampak dan mitigasi)**\n")
+            for r in rows[:50] if not want else rows:
+                print(f"- {r[0]} {r[1]} {r[2]} (fix: {r[3] or 'tidak ada'}): {r[5]}")
+            if not want and len(rows) > 50:
+                print(f"- ... dan {len(rows) - 50} lagi (lihat artefak JSON)")
             print()
     print("**Gate: " + ("GAGAL" if failed else "lolos") + "**")
     return 1 if failed else 0

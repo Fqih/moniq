@@ -5,7 +5,8 @@ Mencari: berkas .env/backup.key/dump backup/kunci privat, direktori .git, dan va
 atau riwayat build. Layer yang berkas rahasianya dihapus di layer berikutnya tetap ketahuan.
 Nilai rahasia tidak pernah dicetak, hanya nama berkas/layer.
 
-pakai: audit_layers.py <arsip.tar> [...]   exit 1 bila ada temuan.
+pakai: audit_layers.py [--require-label KUNCI=NILAI ...] <arsip.tar> [...]   exit 1 bila ada temuan.
+--require-label: label wajib ada di config image dalam arsip (bukan hanya di Dockerfile).
 Riwayat build (setara docker history) dicetak untuk ditinjau; ENV/ARG rahasia dengan nilai dihitung temuan.
 """
 import gzip
@@ -72,11 +73,16 @@ def open_layer(data):
     return tarfile.open(fileobj=io.BytesIO(data))
 
 
-def audit(path):
+def audit(path, labels=()):
     findings = []
     with tarfile.open(path) as tar:
         names = set(tar.getnames())
         config, layers = manifest_from_oci(tar) if "index.json" in names else manifest_from_docker(tar)
+        have = config.get("config", {}).get("Labels") or {}
+        for want in labels:
+            key, _, val = want.partition("=")
+            if have.get(key) != val:
+                findings.append(f"config: label {key} tidak sesuai (ada: {have.get(key)!r})")
         for env in config.get("config", {}).get("Env") or []:
             key, _, val = env.partition("=")
             if SECRET_ENV.search(key) and val:
@@ -104,10 +110,17 @@ def audit(path):
     return len(layers), findings
 
 
-def main(paths):
+def main(argv):
+    labels, paths = [], []
+    it = iter(argv)
+    for a in it:
+        if a == "--require-label":
+            labels.append(next(it))
+        else:
+            paths.append(a)
     bad = 0
     for p in paths:
-        n, findings = audit(p)
+        n, findings = audit(p, labels)
         print(f"{p}: {n} layer diaudit, {len(findings)} temuan")
         for f in findings:
             print("  - " + f)

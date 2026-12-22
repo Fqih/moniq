@@ -28,7 +28,7 @@ def layer_tar(files):
     return buf.getvalue()
 
 
-def docker_archive(path, layers, env=None):
+def docker_archive(path, layers, env=None, labels=None):
     with tarfile.open(path, "w") as t:
         def add(name, data):
             ti = tarfile.TarInfo(name)
@@ -39,7 +39,7 @@ def docker_archive(path, layers, env=None):
             n = f"l{i}/layer.tar"
             add(n, layer_tar(files))
             names.append(n)
-        add("config.json", json.dumps({"config": {"Env": env or []}, "history": []}).encode())
+        add("config.json", json.dumps({"config": {"Env": env or [], "Labels": labels or {}}, "history": []}).encode())
         add("manifest.json", json.dumps([{"Config": "config.json", "Layers": names}]).encode())
 
 
@@ -101,6 +101,16 @@ class AuditLayers(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertNotIn("abc123", r.stdout)
 
+    def test_required_label_checked_in_image_config(self):
+        src = "org.opencontainers.image.source=https://example.invalid/r"
+        ok, bad = os.path.join(self.d, "g.tar"), os.path.join(self.d, "h.tar")
+        docker_archive(ok, [{"a": b"1"}], labels={"org.opencontainers.image.source": "https://example.invalid/r"})
+        docker_archive(bad, [{"a": b"1"}])
+        self.assertEqual(run("audit_layers.py", "--require-label", src, ok).returncode, 0)
+        r = run("audit_layers.py", "--require-label", src, bad)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("label", r.stdout)
+
     def test_env_secret_in_config(self):
         p = os.path.join(self.d, "d.tar")
         docker_archive(p, [{"a": b"1"}], env=["DB_PASSWORD=hunter2"])
@@ -109,8 +119,8 @@ class AuditLayers(unittest.TestCase):
         self.assertNotIn("hunter2", r.stdout)
 
 
-def report(vulns):
-    return {"Results": [{"Vulnerabilities": vulns}]}
+def report(vulns, cls="os-pkgs"):
+    return {"Results": [{"Class": cls, "Vulnerabilities": vulns}]}
 
 
 def vuln(id_, sev, fixed=""):
@@ -146,6 +156,20 @@ class TrivyReport(unittest.TestCase):
         r = self.go([vuln("CVE-3", "HIGH", "2"), vuln("CVE-4", "HIGH")])
         self.assertEqual(r.returncode, 0)
         self.assertIn("CVE-3", r.stdout)
+
+    def test_high_split_runtime_vs_other(self):
+        p = os.path.join(self.d, "r.json")
+        json.dump({"Results": [
+            {"Class": "lang-pkgs", "Vulnerabilities": [vuln("CVE-10", "HIGH", "2")]},
+            {"Class": "os-pkgs", "Vulnerabilities": [
+                dict(vuln("CVE-11", "HIGH"), PkgName="libssl3t64"), dict(vuln("CVE-12", "HIGH"), PkgName="login")]},
+        ]}, open(p, "w"))
+        out = run("trivy_report.py", self.exc, f"moniq-api={p}").stdout
+        rt, other = out.split("HIGH OS lainnya")
+        self.assertIn("CVE-10", rt)
+        self.assertIn("CVE-11", rt)
+        self.assertNotIn("CVE-12", rt)
+        self.assertIn("CVE-12", other)
 
     def test_exception_without_reason_rejected(self):
         open(self.exc, "a").write("CVE-2 moniq-api\n")
