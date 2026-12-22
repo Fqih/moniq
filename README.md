@@ -27,7 +27,7 @@ Stack: FastAPI (Python), PostgreSQL, Next.js PWA (TypeScript). API-first.
 
 ## Status
 
-Open source (MIT, lihat `LICENSE`), self-hosted, PWA yang bisa dipasang. Di luar cakupan: aplikasi native/Flutter, impor CSV/struk (M4 opsional), LLM. **Status MVP: Belum selesai** (gate manual TK-007a, TK-008, TK-103b, dan ukur capture TK-311 masih terbuka). Jangan anggap siap publik sebelum image rilis dipublikasikan.
+Open source (MIT, lihat `LICENSE`), self-hosted, PWA yang bisa dipasang. Di luar cakupan: impor CSV/struk (M4 opsional), LLM. Flutter: klien tambahan (ADR 0005, `docs/MOBILE.md`), belum diimplementasikan, menunggu gate HP; PWA tetap didistribusikan. **Status MVP: Belum selesai** (gate manual TK-007a, TK-008, TK-103b, dan ukur capture TK-311 masih terbuka). Jangan anggap siap publik sebelum image rilis dipublikasikan.
 
 Dokumen perencanaan dan tiga ADR kesepakatan panel (`docs/adr/0002`–`0004`) tersedia. Kode dikerjakan bertahap sesuai `docs/TASKS.md`; progres di `docs/DECISIONS.md`.
 
@@ -197,6 +197,7 @@ Pasang dari home screen, buka dari ikon, lalu:
 | `docs/opsi-pengingat-wagent.md` | Opsi pengingat snapshot via Wagent (tidak diimplementasikan) |
 | `docs/adr/0001-pilihan-stack.md` | ADR stack; Diterima dan dipertahankan |
 | `docs/adr/0002-tanpa-llm.md`, `0003-tanpa-auto-merge.md`, `0004-saldo-riil-snapshot-manual.md` | ADR kesepakatan panel |
+| `docs/adr/0005-flutter-klien-tambahan.md`, `docs/MOBILE.md` | Flutter sebagai klien tambahan (belum diimplementasikan) |
 
 
 ## Pembayaran SPayLater di atas utang (TK-107, AT-12)

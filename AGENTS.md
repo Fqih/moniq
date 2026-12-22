@@ -16,7 +16,9 @@ Stack: FastAPI (Python), PostgreSQL, Next.js PWA (TypeScript). API-first. MVP ti
 
 Prioritas (PRD): Must = FR-1, FR-2, FR-5. Should = FR-3, FR-4, FR-6. Could = FR-7.
 
-**Bukan MVP:** Flutter, offline capture, OVO/GoPay, impor SPayLater, Gmail/IMAP, PDF generik, LLM, agen cashflow/recurring, auto-merge, importer generik, UI reversal manual, UI alias merchant (keduanya API-only).
+**Bukan MVP:** offline capture, OVO/GoPay, impor SPayLater, Gmail/IMAP, PDF generik, LLM, agen cashflow/recurring, auto-merge, importer generik, UI reversal manual, UI alias merchant (keduanya API-only).
+
+**Flutter:** klien tambahan (ADR 0005, `docs/MOBILE.md`), bukan pengganti PWA. Belum diimplementasikan; menunggu gate HP (TK-007a, TK-008) dan konfirmasi platform. Jangan menulis kode Flutter atau mengubah server untuk Flutter tanpa keputusan Faqih.
 
 ## Peta dokumen
 
@@ -31,6 +33,7 @@ Prioritas (PRD): Must = FR-1, FR-2, FR-5. Should = FR-3, FR-4, FR-6. Could = FR-
 | `docs/DECISIONS.md` | Keputusan otonom yang bisa dibalik, override, dan log progres sesi | Awal sesi baru (lanjutkan dari sini) |
 | `docs/adr/0001-pilihan-stack.md` | ADR stack. Diterima dan dipertahankan (Faqih, 2026-12-21) | Sebelum usul perubahan arah |
 | `docs/adr/0002-tanpa-llm.md`, `0003-tanpa-auto-merge.md`, `0004-saldo-riil-snapshot-manual.md` | ADR kesepakatan panel | Sebelum usul LLM, auto-merge, atau sumber saldo lain |
+| `docs/adr/0005-flutter-klien-tambahan.md`, `docs/MOBILE.md` | Flutter sebagai klien tambahan (memperluas ADR 0001) dan spesifikasinya | Sebelum menyentuh klien mobile |
 
 Tiga ADR kesepakatan panel (no LLM, no auto-merge, saldo riil = snapshot manual) sudah ditulis di `adr/0002`–`0004` (TK-001b). Jangan mengarang isi ADR di luar kesepakatan panel dan dokumen yang ada.
 
@@ -120,7 +123,7 @@ Fewest files. Jangan buat berkas atau lapisan baru tanpa kebutuhan task.
    - Prototipe form (TK-007a): tanpa login, tanpa API, tanpa penyimpanan data. Tombol simpan hanya menampilkan konfirmasi simulasi. Deploy hanya `web` + `proxy`. Target hari 1–2.
    - Ukur dari buka lewat home screen sampai **konfirmasi simulasi** (prototipe tidak menyimpan). ≥10 pengukuran disarankan, bukan syarat. Catat median, jumlah, platform, hambatan.
    - Pengukuran ini tidak mencakup login, latensi API, dan penyimpanan. Uji end-to-end dengan form sungguhan dilakukan di TK-311 (AT-11).
-   - Keputusan go/no-go ada di Faqih, bukan agent. Median ≥15 detik: sajikan hambatan terukur (keyboard, jumlah tap, pemasangan). **Jangan usul Flutter.**
+   - Keputusan go/no-go ada di Faqih, bukan agent. Median ≥15 detik: sajikan hambatan terukur (keyboard, jumlah tap, pemasangan). **Jangan usul Flutter sebagai jalan keluar gate.** Klien Flutter (ADR 0005) tidak menutup atau menggantikan gate ini.
    - Gate memblokir task UI: TK-007b, 109, 110a, 110b, 211, 212, 303, 308. Backend tidak diblokir.
 10. **Pertanyaan terbuka 1–3 tidak memblokir W1 inti**, asalkan rencana TK-001 disetujui.
 11. **Data riil.** Tidak ada data keuangan riil sebelum TK-101, TK-102a–c, dan TK-103a–b lulus. Setelah lulus: reset DB sintetis (volume baru). Bila volume DB tanpa enkripsi disk, minta persetujuan eksplisit Faqih dulu (S-02) dan catat di README. Host produksi dan enkripsi disk diputuskan di TK-103b; persetujuan S-02 diminta saat itu, bukan sebelumnya. Impor CSV/struk riil baru boleh setelah antrean review (API dan UI, TK-212) siap. Sebelumnya hanya fixture sintetis.
