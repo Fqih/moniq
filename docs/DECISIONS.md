@@ -110,6 +110,6 @@ Format: tanggal · task · hasil. Centang di TASKS hanya bila tes benar-benar lu
 
 ## Repo kerja (2026-12-21)
 
-- `Fqih/moniq-public` adalah repo kerja untuk semua pengembangan lanjutan.
-- Arsip privat `Fqih/moniq` hanya menyimpan riwayat pengembangan lama dan tidak diubah lagi. Riwayat itu tidak dipublikasikan.
+- `Fqih/moniq` (sebelumnya `Fqih/moniq-public`, di-rename 2026-12-22) adalah repo kerja untuk semua pengembangan lanjutan.
+- Arsip privat `Fqih/moniq-private-archive` (sebelumnya `Fqih/moniq`) hanya menyimpan riwayat pengembangan lama dan tidak diubah lagi. Riwayat itu tidak dipublikasikan.
 - Repo publik adalah snapshot satu commit; identitas commit di sini memakai email noreply GitHub.
