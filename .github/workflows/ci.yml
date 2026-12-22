@@ -1,0 +1,62 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      # Postgres asli lewat docker compose (sama seperti README). Nilai sintetis acak per run;
+      # tidak ada secret repositori yang dipakai.
+      - name: Siapkan env sintetis
+        run: |
+          {
+            echo "MIGRATOR_DB_PASSWORD=$(openssl rand -hex 24)"
+            echo "APP_DB_PASSWORD=$(openssl rand -hex 24)"
+            echo "SESSION_SECRET=$(openssl rand -hex 32)"
+            echo "AUTH_PASSWORD_HASH='ci-tidak-dipakai'"
+            echo "APP_ORIGIN=http://localhost:8080"
+          } > .env
+      - name: pytest
+        run: docker compose --profile test run --rm --build test
+      - name: Bersihkan
+        if: always()
+        run: docker compose --profile test down -v
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      # Hanya build untuk memastikan Dockerfile valid. Tanpa login registry dan tanpa push.
+      - run: docker build -t moniq-api:ci backend
+      - run: docker build -t moniq-web:ci frontend
