@@ -6,7 +6,7 @@
 >
 > - UI belum diuji di HP (TK-007a, TK-008, dan ukur capture TK-311 masih terbuka).
 > - `install.sh` baru diuji secara lokal, belum di VPS bersih.
-> - Image alpha (`ghcr.io/fqih/moniq-api`, `ghcr.io/fqih/moniq-web`) belum stabil dan belum terbit. Workflow rilis (`.github/workflows/release.yml`, manual) sudah ada; temuan HIGH hasil scan dicatat sebagai utang keamanan (dampak dan mitigasi ditinjau tiap rilis).
+> - Image alpha `ghcr.io/fqih/moniq-api:v0.1.0-alpha.1` dan `ghcr.io/fqih/moniq-web:v0.1.0-alpha.1` **sudah terbit** (run rilis `51000093223`, sumber `23aa5e7`), tetapi belum stabil. Instalasi anonim **belum teruji**: paket berstatus publik dan manifest bisa dibaca tanpa login, tetapi `docker pull` tanpa login dari VM bersih belum dijalankan dan `install.sh` belum diuji di VM bersih. Workflow rilis (`.github/workflows/release.yml`, manual) sudah ada; temuan HIGH hasil scan dicatat sebagai utang keamanan (dampak dan mitigasi ditinjau tiap rilis).
 > - Host produksi (TK-103b) dan persetujuan S-02 masih terbuka.
 > - Integrasi Wagent hanya dokumen opsi manual (`docs/opsi-pengingat-wagent.md`), tidak diimplementasikan.
 >
@@ -27,7 +27,7 @@ Stack: FastAPI (Python), PostgreSQL, Next.js PWA (TypeScript). API-first.
 
 ## Status
 
-Open source (MIT, lihat `LICENSE`), self-hosted, PWA yang bisa dipasang. Di luar cakupan: impor CSV/struk (M4 opsional), LLM. Flutter: klien tambahan (ADR 0005, `docs/MOBILE.md`), belum diimplementasikan, menunggu gate HP; PWA tetap didistribusikan. **Status MVP: Belum selesai** (gate manual TK-007a, TK-008, TK-103b, dan ukur capture TK-311 masih terbuka). Jangan anggap siap publik sebelum image rilis dipublikasikan.
+Open source (MIT, lihat `LICENSE`), self-hosted, PWA yang bisa dipasang. Di luar cakupan: impor CSV/struk (M4 opsional), LLM. Flutter: klien tambahan (ADR 0005, `docs/MOBILE.md`), belum diimplementasikan, menunggu gate HP; PWA tetap didistribusikan. **Status MVP: Belum selesai** (gate manual TK-007a, TK-008, TK-103b, dan ukur capture TK-311 masih terbuka). Jangan anggap siap publik sebelum instalasi anonim dari VM bersih teruji.
 
 Dokumen perencanaan dan tiga ADR kesepakatan panel (`docs/adr/0002`–`0004`) tersedia. Kode dikerjakan bertahap sesuai `docs/TASKS.md`; progres di `docs/DECISIONS.md`.
 
@@ -76,7 +76,8 @@ Belum dicentang = pekerjaan manual atau menunggu keputusan.
 - [x] `LICENSE` MIT.
 - [x] Pindai riwayat git dan seluruh dokumen (secret, hostname tailnet, `agent-vps`, email pribadi); hasil di `docs/DECISIONS.md`.
 - [x] `.env.example` hanya placeholder.
-- [ ] Putuskan nama registry dan publikasikan image rilis bertag tetap (`MONIQ_REGISTRY`, `MONIQ_VERSION`).
+- [x] Publikasikan image rilis bertag tetap: `ghcr.io/fqih/moniq-api` dan `ghcr.io/fqih/moniq-web`, tag `v0.1.0-alpha.1`.
+- [ ] Tarik kedua image tanpa login dari VM bersih dan cocokkan digest dengan ringkasan rilis.
 - [ ] Uji `install.sh` di VPS bersih (Ubuntu/Debian).
 - [ ] Buat repo GitHub dan push (tidak dilakukan agent).
 - [ ] Gate manual terbuka: TK-007a (HP), TK-008, TK-103b (S-02), TK-311 ukur capture.
@@ -262,7 +263,7 @@ Belum selesai (kriteria wajib terbuka):
 - TK-007a (uji manual HP), TK-008 (deploy gate + ukur prototipe, go/no-go): terbuka.
 - TK-103b: host produksi, enkripsi disk, uji Tunnel/IP klien, reset DB host, persetujuan S-02: terbuka.
 - Cek DevTools HP: respons `/api/v1/*` tidak masuk Cache Storage (secara kode service worker hanya meng-cache `/_next/static/` dan `/icons/`): terbuka.
-- Cron backup belum dipasang; image rilis belum dipublikasikan; `install.sh` belum diuji di VPS bersih.
+- Cron backup belum dipasang; image rilis `v0.1.0-alpha.1` sudah terbit, tetapi penarikan tanpa login dari VM bersih belum diuji; `install.sh` belum diuji di VPS bersih.
 - Jalur A (impor CSV/review) dan struk: di luar cakupan (a); N/A.
 
 ## Query metrik
